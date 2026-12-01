@@ -1,0 +1,9 @@
+# Defaults for shairport-sync, read by /etc/init.d/shairport-sync and by
+# shairport-sync.service. Most settings belong in /etc/shairport-sync.conf
+# instead; see shairport-sync(1).
+
+# Additional command-line options to pass to shairport-sync.
+#
+# Do not add "-d" or "--daemon" here: the init script adds it itself, and the
+# systemd service expects shairport-sync to stay in the foreground.
+DAEMON_ARGS=""

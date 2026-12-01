@@ -1,0 +1,7 @@
+Version: 5
+
+Template: GitHub
+Owner: mikebrady
+Project: shairport-sync
+Custom-Version: [-_]?[Vv]?(\d+(?:\.\d+)*)
+Uversion-Mangle: auto

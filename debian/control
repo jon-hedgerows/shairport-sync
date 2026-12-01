@@ -1,0 +1,47 @@
+Source: shairport-sync
+Section: sound
+Maintainer: Chris Boot <bootc@debian.org>
+Build-Depends:
+ debhelper-compat (= 14),
+ dh-sequence-single-binary,
+ libasound2-dev,
+ libavahi-client-dev,
+ libavcodec-dev,
+ libavformat-dev,
+ libavutil-dev,
+ libconfig-dev,
+ libdaemon-dev,
+ libgcrypt-dev,
+ libglib2.0-dev,
+ libmosquitto-dev,
+ libpipewire-0.3-dev,
+ libplist-dev,
+ libplist-utils,
+ libpopt-dev,
+ libpulse-dev,
+ libsndfile1-dev,
+ libsodium-dev,
+ libsoxr-dev,
+ libssl-dev,
+ libswresample-dev,
+ uuid-dev,
+ xmltoman,
+ xxd
+Standards-Version: 4.7.4
+Homepage: https://github.com/mikebrady/shairport-sync
+Vcs-Git: https://salsa.debian.org/debian/shairport-sync.git
+Vcs-Browser: https://salsa.debian.org/debian/shairport-sync
+
+Package: shairport-sync
+Architecture: linux-any
+Depends: avahi-daemon
+Recommends: nqptp
+Breaks: nqptp (<< 1.2.9~), nqptp-smi (<< ${nqptp:smi}), nqptp-smi (>> ${nqptp:smi})
+Description: AirPlay audio player
+ Plays audio streamed from Apple devices and third-party AirPlay sources. Both
+ AirPlay 1 and AirPlay 2 are supported. Audio played by a Shairport Sync-
+ powered device stays synchronised with the source and hence with similar
+ devices playing the same source. In this way, synchronised multi-room audio is
+ possible without difficulty.
+ .
+ Shairport Sync does not support AirPlay video or photo streaming.

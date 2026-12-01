@@ -1,0 +1,12 @@
+/.debhelper/
+/shairport-sync/
+
+/debhelper-build-stamp
+/files
+
+/autoreconf.before
+/autoreconf.after
+
+*.debhelper
+*.debhelper.log
+*.substvars

@@ -1,0 +1,196 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: shairport-sync
+Source: https://github.com/mikebrady/shairport-sync/
+
+Files: *
+Copyright:
+ 2011-2013 James Laird <jhl@mafipulation.org>
+ 2014-2026 Mike Brady <mikebrady@eircom.net>
+License: MIT
+
+Files: alac.c alac.h
+Copyright: 2005 David Hammerton
+License: MIT
+
+Files: audio_alsa.c
+Copyright:
+ 2013 Muffinman <news@koster.tk>
+ 2013 Sandro Cavazzoni ("Skaman") <sandro@ideaful.it>
+ 2014-2026 Mike Brady <mikebrady@eircom.net>
+License: MIT
+
+Files: audio_coreaudio.c
+Copyright: 2026 the Shairport Sync contributors
+License: MIT
+
+Files: audio_sndio.c
+Copyright:
+ 2013 Dimitri Sokolyuk <demon@dim13.org>
+ 2017 Tobias Kortkamp <t@tobik.me>
+ 2014-2025 Mike Brady <mikebrady@eircom.net>
+License: ISC
+
+Files: debian/*
+Copyright: 2015-2026 Chris Boot <bootc@debian.org>
+License: MIT
+
+Files: FFTConvolver/*
+Copyright:
+ 2017 HiFi-LoFi
+ 2026 Mike Brady <mikebrady@eircom.net>
+License: MIT
+
+Files: mdns/mdns_dns_sd.c mdns/mdns_external.c mdns/mdns_tinysvcmdns.c
+Copyright:
+ 2013 Paul Lietar <paul@lietar.net>
+ 2014-2025 Mike Brady <mikebrady@eircom.net>
+License: MIT
+
+Files: mdns/mdns_metadata.c
+Copyright: 2026 the Shairport Sync contributors
+License: MIT
+
+Files: metadata/audio_bitrate.c
+Copyright: 2026 Leon Roy
+License: MIT
+
+Files: nqptp-shm-structures.h
+Copyright: 2021-2026 Mike Brady
+License: GPL-2
+
+Files: pair_ap/*
+Copyright: 2022 Espen Jürgensen <espenjurgensen@gmail.com>
+License: MIT
+Comment:
+ Adapted from ap2-sender by ViktoriiaKh, with Secure Remote Password code
+ adapted from csrp by Tom Cocagne and TLV helpers adapted from esp-homekit
+ by Maxim Kulkin.
+
+Files: pair_ap/evrtsp/*
+Copyright:
+ 2000-2006 Niels Provos <provos@citi.umich.edu>
+ 2010 Julien BLACHE <jb@jblache.org>
+License: BSD-3-Clause
+
+Files: scripts/shairport-sync-config
+Copyright:
+ 2011 Yaakov Selkowitz
+ 2019 Mike Brady <mikebrady@eircom.net>
+License: MIT
+Comment:
+ A Cygwin service installation helper based on avahi-daemon-config from the
+ Cygwin avahi package. The file carries no licence statement of its own; it is
+ covered by the project-wide MIT licence in the upstream LICENSES file. It is
+ not used by the Debian package.
+
+Files: tinyhttp/*
+Copyright:
+ 2012 Matthew Endsley
+License: BSD-2-Clause
+
+Files: mdns/tinysvcmdns/tinysvcmdns.c
+Copyright:
+ 2011 Darell Tan
+ 2014-2025 Mike Brady <mikebrady@eircom.net>
+License: BSD-3-Clause
+
+Files: mdns/tinysvcmdns/tinysvcmdns.h
+Copyright: 2011 Darell Tan
+License: BSD-3-Clause
+
+License: BSD-2-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted providing that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+ DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+ IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD-3-Clause
+ All rights reserved.
+ .
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. The name of the author may not be used to endorse or promote products
+    derived from this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+ INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: GPL-2
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 2.
+ .
+ This program is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in "/usr/share/common-licenses/GPL-2".
+
+License: ISC
+ Permission to use, copy, modify, and distribute this software for any
+ purpose with or without fee is hereby granted, provided that the above
+ copyright notice and this permission notice appear in all copies.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person
+ obtaining a copy of this software and associated documentation
+ files (the "Software"), to deal in the Software without
+ restriction, including without limitation the rights to use,
+ copy, modify, merge, publish, distribute, sublicense, and/or
+ sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be
+ included in all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ OTHER DEALINGS IN THE SOFTWARE.

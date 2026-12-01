@@ -1,0 +1,381 @@
+shairport-sync (5.6.3-1) unstable; urgency=medium
+
+  * New upstream release; summary of user-visible changes:
+    - Fixes AirPlay 2 info responses by removing a stray </dict> from
+      get_info_response.xml, which made the plist unparseable
+      (Closes: #1155021).
+    - D-Bus and MPRIS now report the new volume level after a change
+      rather than the previous one (Closes: #1154982).
+    - Includes the fix for the crash on exit shortly after startup, so
+      the Debian patch is dropped.
+    - D-Bus and MPRIS objects are exported before the bus names appear,
+      and the MPRIS Rate property is now 1.0.
+    - New dbus_nametag setting to give several instances on the same bus
+      their own D-Bus and MPRIS names. The D-Bus policy files now allow
+      the shairport-sync user to own these names.
+    - New "metadata" mDNS backend that sends the service records to the
+      metadata feed for applications with their own mDNS responder.
+    - Other fixes for VolumeUp/VolumeDown over DACP in classic AirPlay,
+      stale connection metadata and play timing when frames are skipped
+      at the start.
+  * d/copyright: follow the move of the mDNS sources into mdns/ and add
+    mdns/mdns_metadata.c.
+  * Drop the new D-Bus policy rule that allowed method calls to any system
+    bus service at /org/gnome/ShairportSync.
+
+ -- Chris Boot <bootc@debian.org>  Tue, 24 Nov 2026 22:20:32 +0000
+
+shairport-sync (5.6.2-3) unstable; urgency=medium
+
+  * Register libsoxr's exit handler before our own, so that libsoxr does
+    not free its FFT cache while the soxr timing check or player threads
+    still use it. This fixes a segmentation fault when stopped within
+    1.5 seconds of startup, seen as intermittent daemon and airplay2
+    autopkgtest failures on arm64 and armhf.
+
+ -- Chris Boot <bootc@debian.org>  Mon, 09 Nov 2026 11:04:30 +0000
+
+shairport-sync (5.6.2-2) unstable; urgency=medium
+
+  [ Chris Boot ]
+  * Add autopkgtests (debian/tests):
+    - smoke: superficial check that the binary runs and lists the expected
+      features.
+    - daemon, airplay2: run a private instance with the dummy output backend
+      and check RTSP, D-Bus, MPRIS and the metadata pipe; airplay2 forces
+      AirPlay 2 and depends on nqptp so an incompatible nqptp SMI version is
+      caught.
+    - service: check the installed systemd service, its user, runtime
+      directory, system bus interface and a restart.
+    - mdns (flaky): check the service is advertised via Avahi.
+  * d/watch: only match numeric release tags, ignoring development and
+    pre-release tags.
+  * d/rules: drop the dh template boilerplate and the unconditional
+    DH_VERBOSE.
+  * d/shairport-sync.default: correct and clarify the comments.
+  * d/shairport-sync.maintscript: remove; the D-Bus policy conffiles were
+    moved in 4.3.7-1, which is already in trixie.
+  * d/shairport-sync.service, d/shairport-sync.user.service: add systemd
+    sandboxing, limited to options that should not affect typical hook
+    commands. The user service also sets NoNewPrivileges=yes, which its
+    system call filters imply anyway. Describe this in d/NEWS.
+  * d/shairport-sync.service, d/shairport-sync.user.service: limit
+    restarts to 5 within 5 minutes, as upstream's units do.
+
+  [ Luca Boccassi ]
+  * Install and use a sysusers.d config file to create the shairport-sync
+    user and group, replacing the hand-written postinst code. As before, the
+    account's password is locked but the account itself does not expire.
+  * Drop the obsolete home directory migration and /var/lib/shairport-sync
+    clean-up added in 2016.
+
+ -- Chris Boot <bootc@debian.org>  Sun, 08 Nov 2026 12:36:43 +0000
+
+shairport-sync (5.6.2-1) unstable; urgency=medium
+
+  * New upstream release (5.1 to 5.6.2); summary of user-visible changes:
+    - Security: fixes for out-of-bounds reads, buffer overflows and crashes
+      reachable by unauthenticated AirPlay clients in the RTSP, pairing, TLV
+      and DMAP/DACP parsers (5.1, 5.5, 5.6, 5.6.2).
+    - The FFmpeg ALAC decoder is now the default; the Hammerton decoder is
+      deprecated for security reasons.
+    - The Jack output backend has been removed (see NEWS).
+    - ${NAME} environment variable references in the configuration file are
+      now expanded; a literal "${" must be written "$${" (see NEWS).
+    - The NQPTP shared memory interface is now version 11; AirPlay 2
+      operation requires nqptp 1.2.9 or later (see NEWS).
+    - Remote control (play, pause, next, volume, etc. via D-Bus, MPRIS and
+      MQTT) now works with AirPlay 2 as well as classic AirPlay.
+    - D-Bus and MPRIS: Volume, LoopStatus and Shuffle are now settable; the
+      MPRIS Position property is implemented; new NowPlayingInformation and
+      CommandInformation D-Bus properties carry the richer AirPlay 2 metadata.
+    - Metadata: richer plist-encoded AirPlay 2 metadata is sent to the pipe as
+      the new "copl" type; Now Playing information is also sent in the classic
+      format for backward compatibility; new optional audio bitrate and packet
+      loss statistics (bitrate_stats_interval setting).
+    - Convolution and loudness fixes when input and output rates or channel
+      counts differ; deeper output bit depth chosen when resampling.
+    - Fixed the audio_backend_latency_offset_in_seconds setting being
+      mishandled in AirPlay 2 mode, and an output format selection bug when
+      ignore_volume_control is enabled.
+    - Fixed AirPlay 2 sessions stopping unexpectedly, SETUP failures on hosts
+      with many network interfaces, a specific RTSP port being ignored, and
+      playback going silent after about 12.5 hours of continuous play.
+    - Improved compatibility with iOS/macOS 27 sources.
+    - PipeWire: new mixer_type setting to control the stream or sink volume.
+    - Support for running multiple instances on the same host.
+    - A clean exit handler; shutdown now releases devices and sockets.
+    - The log-to-syslog option and log_output_to setting are now ignored.
+  * d/NEWS: describe the changes requiring user attention.
+  * d/rules, d/control, d/copyright: drop the removed Jack backend.
+  * d/control, d/rules: add Breaks against nqptp-smi versions other than the
+    one this build was compiled against, so apt keeps nqptp and
+    shairport-sync in step. The version is derived at build time from
+    nqptp-shm-structures.h.
+  * d/copyright: update for the new upstream version; FFTConvolver is now MIT
+    rather than GPL-3+, and reference the common GPL-2 licence text.
+  * d/watch: convert to version 5 using the GitHub template.
+  * d/control: bump Standards-Version to 4.7.4; no changes required.
+  * Switch to debhelper compat 14:
+    - d/control: add dh-sequence-single-binary to keep installing directly
+      into the package directory.
+    - d/control: drop the relationship substvars, which are now applied
+      automatically.
+    - The optional systemd user unit remains disabled by default, but a
+      running instance is now restarted on upgrade and stopped on removal.
+  * d/control: add libglib2.0-dev, libswresample-dev and uuid-dev to
+    Build-Depends; configure checks for them directly.
+  * d/shairport-sync.service, d/shairport-sync.user.service: drop the now
+    ignored --log-to-syslog option and fix the manual page section.
+  * d/shairport-sync.docs: install METADATA CODES.md.
+  * d/gbp.conf: fix a typo in the upstream-branch option.
+  * d/salsa-ci.yml: enable the Salsa CI pipeline.
+
+ -- Chris Boot <bootc@debian.org>  Fri, 06 Nov 2026 15:08:36 +0000
+
+shairport-sync (5.1~dev~git20260518-1) unstable; urgency=medium
+
+  * New upstream release
+    - d/patches/typo-fixes.patch: remove; included upstream.
+    - Ensure the correct PulseAudio backend is enabled.
+  * d/gbp.conf: add to configure git-buildpackage.
+  * d/copyright: review and add missing / update entries.
+  * d/control: remove unnecessary Priority and Rules-Requires-Root fields
+  * Enable the PipeWire backend.
+  * Enable AirPlay 2 mode:
+    - d/rules: enable AirPlay 2 and ffmpeg.
+    - d/control: add new dependencies.
+    - d/control: add nqptp to Recommends.
+    - d/control: reword the description.
+    - d/NEWS: add an entry describing the changes.
+    - d/shairport-sync.service: incorporate upstream changes.
+  * Add an optional (disabled by default) systemd user unit.
+  * Install additional upstream documentation.
+  * d/rules: enable metadata pipe and multicast support.
+  * d/rules: minor fixes and modernisation.
+
+ -- Chris Boot <bootc@debian.org>  Sat, 23 May 2026 21:34:04 +0100
+
+shairport-sync (4.3.7-1) unstable; urgency=medium
+
+  [ Chris Boot ]
+  * New upstream release.
+  * d/patches/github-1314.patch: remove; included upstream.
+  * d/control: bump standards version to 4.7.1; no other changes required.
+  * d/source/lintian-overrides:
+    - source-is-missing: it's not, override and add a comment.
+  * Move dbus policy configuration to /usr/share.
+  * Don't abort if post{inst,rm} called with unexpected arguments.
+  * Add a patch to fix a typo of "daemon".
+
+  [ Debian Janitor ]
+  * Update renamed lintian tag names in lintian overrides.
+  * Set upstream metadata fields: Repository-Browse.
+  * Avoid explicitly specifying -Wl,--as-needed linker flag.
+  * Set upstream metadata fields: Bug-Database, Bug-Submit.
+  * Set upstream metadata fields: Repository.
+  * Update standards version to 4.6.2, no changes needed.
+
+ -- Chris Boot <bootc@debian.org>  Sat, 22 Feb 2025 12:54:02 +0000
+
+shairport-sync (3.3.8-1) unstable; urgency=medium
+
+  * New upstream release.
+    - d/patches/typo-fixes.patch: remove; included upstream.
+  * d/patches/github-1314.patch: fix build with automake 1.16.5.
+    (Closes: #998502)
+  * d/control: build with libjack-jackd2-dev instead of libjack-dev.
+  * d/control: bump standards version to 4.6.0; no other changes required.
+  * d/shairport-sync.docs: add CAR INSTALL.md and MQTT.md.
+
+ -- Chris Boot <bootc@debian.org>  Sat, 13 Nov 2021 17:52:23 +0000
+
+shairport-sync (3.3.7-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Fixes compilation with gcc-10. (Closes: #957787)
+  * d/control: update to debhelper compat 13.
+  * d/watch: update to version 4.
+  * d/control: bump standards version to 4.5.1; no other changes required.
+  * Rename d/shairport-sync.tmpfile to shairport-sync.tmpfiles.
+  * d/copyright: update slightly for new release.
+  * Install D-Bus policy files. (Closes: #955615)
+  * Update shairport-sync.service with upstream changes.
+  * Add a patch to fix a typo of "daemon".
+  * Remove lintian overrides: no longer needed.
+
+ -- Chris Boot <bootc@debian.org>  Thu, 07 Jan 2021 01:08:35 +0000
+
+shairport-sync (3.3.5-1) unstable; urgency=medium
+
+  * New upstream release.
+  * d/patches/typo-fixes.patch: remove; included upstream.
+  * d/shairport-sync.lintian-overrides: override a typo false-positive.
+  * d/control: bump standards version to 4.4.1; no other changes required.
+  * d/shairport-sync.service: switch back to simple mode.
+
+ -- Chris Boot <bootc@debian.org>  Sun, 01 Dec 2019 22:01:04 +0000
+
+shairport-sync (3.3.2-1) unstable; urgency=medium
+
+  * New upstream release:
+    - Fixes a crash when using a customised service name. (Closes: #925577)
+  * New features:
+    - enable JACK audio backend support.
+    - enale D-Bus, MPRIS, and MQTT metadata and/or remote control support.
+  * d/shairport-sync.init: fix restart subcommand, which would appear to hang.
+    This only affected init systems using this script such as sysvinit, but
+    not systemd. (Closes: #885893)
+  * d/rules:
+    - ensure libdaemon support is always enabled. (Closes: #933144)
+    - configure dh_missing to fail if missing files are detected.
+  * d/patches/typo-fixes.patch: refresh with more typo fixes.
+  * Remove /usr/share/doc/shairport-sync/shairport-sync.html: the HTML is no
+    longer being generated correctly and is simply an HTML version of the man
+    page. Please refer to shairport-sync(7) instead.
+
+ -- Chris Boot <bootc@debian.org>  Sat, 27 Jul 2019 00:23:22 -0300
+
+shairport-sync (3.3.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh typo-fixes.patch; add another typo fix.
+  * d/control:
+    - Bump standards version to 4.4.0 (no other changes required).
+  * Switch to compat level 12.
+
+ -- Chris Boot <bootc@debian.org>  Wed, 17 Jul 2019 16:14:16 -0300
+
+shairport-sync (3.2.2-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Chris Boot <bootc@debian.org>  Sat, 27 Oct 2018 22:29:43 +0100
+
+shairport-sync (3.2.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh typo-fixes.patch; add another typo fix.
+  * d/control:
+    - Update Vcs-* fields for salsa migration.
+    - Bump standards version to 4.2.1.
+  * d/source/lintian-overrides:
+    - Change tag name to follow rename.
+
+ -- Chris Boot <bootc@debian.org>  Mon, 10 Sep 2018 14:13:03 +0100
+
+shairport-sync (3.1.7-1) unstable; urgency=medium
+
+  * New upstream release:
+    - Deprecated PulseAudio output plugin has been removed; stop trying to
+      enable it in debian/rules and add a news entry.
+  * Switch to compat level 11.
+  * Bump standards version to 4.1.3:
+    - d/copyright: switch to https:// URI for Format field.
+
+ -- Chris Boot <bootc@debian.org>  Sun, 21 Jan 2018 13:02:29 +0000
+
+shairport-sync (3.1.4-1) unstable; urgency=medium
+
+  * New upstream release:
+    - Fixes CVE-2017-12087 (Closes: #882508)
+      Please note that Debian binary packages are unaffected by this security
+      issue: the issue is present in a source file that is not built into the
+      binary included in Debian packages.
+  * Upload to unstable.
+
+ -- Chris Boot <bootc@debian.org>  Fri, 24 Nov 2017 10:21:43 +0000
+
+shairport-sync (3.1.3-1~exp1) experimental; urgency=medium
+
+  * New upstream release.
+  * Refresh typo-fixes.patch.
+  * Bump standards version to 4.1.1:
+    - d/control: change Priority to optional
+  * d/copyright: updates for new authors, new vendored source and extended
+    copyright dates.
+  * Enable new "pa" PulseAudio driver:
+    - d/rules: add --with-pa to configure arguments
+    - d/NEWS: announce the new driver and the deprecation of the old "pulse"
+      driver.
+  * Enable new "convolution" filtering:
+    - d/rules: add --with-convolution to configure arguments
+    - d/control: add libsndfile1-dev to Build-Depends
+  * d/control: set Rules-Requires-Root: no.
+  * Upload to experimental.
+
+ -- Chris Boot <bootc@debian.org>  Thu, 23 Nov 2017 09:47:28 +0000
+
+shairport-sync (3.0.2-1) unstable; urgency=medium
+
+  * Upload to unstable.
+
+ -- Chris Boot <bootc@debian.org>  Mon, 31 Jul 2017 16:28:44 +0100
+
+shairport-sync (3.0.2-1~exp1) experimental; urgency=medium
+
+  * New upstream releae.
+  * Refresh typo-fixes.patch.
+  * Switch to debhelper 10:
+    - bump compat level and build dependency on debhelper
+    - remove dependency on dh-autoreconf and dh-systemd
+    - remove implied --with autoreconf,systemd from debian/rules
+  * Run wrap-and-sort -st
+  * Upload to experimental.
+
+ -- Chris Boot <bootc@debian.org>  Mon, 17 Apr 2017 15:20:53 +0100
+
+shairport-sync (2.8.6-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh typo-fixes.patch.
+  * Remove Fix-a-compilation-error-in-audio_pulse-c.patch as it's included
+    upstream.
+
+ -- Chris Boot <bootc@debian.org>  Fri, 11 Nov 2016 15:40:43 +0000
+
+shairport-sync (2.8.4-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh typo-fixes.patch.
+  * Import upstream patch Fix-a-compilation-error-in-audio_pulse-c.patch to
+    fix a compilation error in audio_pulse.c and a related tweak to
+    configure.ac.
+
+ -- Chris Boot <bootc@debian.org>  Sat, 18 Jun 2016 11:13:08 +0100
+
+shairport-sync (2.8.3-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Bump standards version to 3.9.8. No changes required.
+  * Refresh typo-fixes.patch; add another small typo fix.
+
+ -- Chris Boot <bootc@debian.org>  Wed, 04 May 2016 10:28:58 +0100
+
+shairport-sync (2.8.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Add avahi-daemon to Depends. (Closes: #816859)
+  * Bump standards version to 3.9.7. No changes required.
+  * Add Documentation option to systemd unit file.
+  * Install upstream TROUBLESHOOTING.md documentation file.
+
+ -- Chris Boot <bootc@debian.org>  Sun, 20 Mar 2016 13:19:49 +0000
+
+shairport-sync (2.8.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh patches:
+    - build-man.patch: remove; applied upstream.
+    - manpage-typos.patch: remove; applied upstream.
+    - typo-fixes.patch: new patch to correct various other typos.
+  * Fix piuparts failure due to left over /var/lib/shairport-sync.
+  * debian/control: update Vcs-Git and Vcs-Browser to use https:// URLs.
+
+ -- Chris Boot <bootc@debian.org>  Mon, 08 Feb 2016 12:29:02 +0000
+
+shairport-sync (2.6-1) unstable; urgency=low
+
+  * Initial release. (Closes: #743638)
+
+ -- Chris Boot <bootc@debian.org>  Mon, 04 Jan 2016 20:00:31 +0000

@@ -1,0 +1,2 @@
+u shairport-sync - - /run/shairport-sync /usr/sbin/nologin
+m shairport-sync audio

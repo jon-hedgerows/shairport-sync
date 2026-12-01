@@ -1,0 +1,2 @@
+# Author does not provide signatures on tarballs
+shairport-sync: debian-watch-does-not-check-openpgp-signature

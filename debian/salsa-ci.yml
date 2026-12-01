@@ -1,0 +1,6 @@
+---
+include:
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
+variables:
+  # There is no arch-all binary package to build
+  SALSA_CI_DISABLE_BUILD_PACKAGE_ALL: '1'

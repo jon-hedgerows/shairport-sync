@@ -1,0 +1,109 @@
+From: Chris Boot <bootc@debian.org>
+Date: Tue, 24 Nov 2026 22:14:13 +0000
+Subject: Do not allow D-Bus method calls by object path alone
+
+The default-context rule <allow send_path="/org/gnome/ShairportSync"/>
+has no send_destination, so it allows anyone to send method calls to
+any service on the system bus that has an object at that path, not
+just to Shairport Sync. lintian reports this as
+dbus-policy-excessively-broad.
+
+It was added so that instances with a D-Bus name tag (or a process ID
+suffix) can be reached on the system bus. send_destination_prefix would
+do that without the broader rule, but dbus-broker does not support it:
+it only warns about the unknown attribute and keeps the rule without
+it. Instead, drop the send_path rule and document how to allow
+calls to a name-tagged instance with an exact send_destination rule.
+
+Forwarded: https://github.com/mikebrady/shairport-sync/pull/2348
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ADVANCED TOPICS/RunningMultipleInstances.md    | 25 ++++++++++++++++++-------
+ scripts/shairport-sync-dbus-policy-cygwin.conf |  9 ++++++---
+ scripts/shairport-sync-dbus-policy.conf        |  9 ++++++---
+ 3 files changed, 30 insertions(+), 13 deletions(-)
+
+diff --git a/ADVANCED TOPICS/RunningMultipleInstances.md b/ADVANCED TOPICS/RunningMultipleInstances.md
+index e6f62ed..68ac881 100644
+--- a/ADVANCED TOPICS/RunningMultipleInstances.md	
++++ b/ADVANCED TOPICS/RunningMultipleInstances.md	
+@@ -85,17 +85,28 @@ for n in $(dbus-send --system --print-reply=literal --dest=org.freedesktop.DBus
+ done
+ ```
+ 
+-On the `system` bus, the installed D-Bus policy files allow these names to be owned, and
+-allow methods to be called on the native interface of every instance. To call methods on
+-the MPRIS interface of an instance with a name tag or a process ID on the `system` bus, add a rule to
+-your local policy (`send_destination_prefix` needs dbus-daemon 1.13.12 or later):
++On the `system` bus, the installed D-Bus policy files allow these names to be owned, but
++only allow methods to be called on the instance without a name tag. To call methods on an
++instance with a name tag on the `system` bus, add a policy file of your own, e.g.
++`/etc/dbus-1/system.d/shairport-sync-kitchen.conf`, with a rule for each of its names:
+ 
+ ```xml
+-<policy context="default">
+-  <allow send_destination_prefix="org.mpris.MediaPlayer2.ShairportSync"/>
+-</policy>
++<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
++  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
++<busconfig>
++  <policy context="default">
++    <allow send_destination="org.gnome.ShairportSync.Kitchen"/>
++    <allow send_destination="org.mpris.MediaPlayer2.ShairportSync.Kitchen"/>
++  </policy>
++</busconfig>
+ ```
+ 
++A process ID suffix changes each time the instance starts, so give an instance on the
++`system` bus a name tag if you want to call its methods. (`send_destination_prefix` would
++cover every instance with one rule, but it needs dbus-daemon 1.13.12 or later and is not
++supported by dbus-broker. A `send_path` rule without a `send_destination` would allow
++method calls to any service on the bus that has an object at that path.)
++
+ ## Running in containers
+ 
+ The container case is the same model — a name and a port (or address) per room —
+diff --git a/scripts/shairport-sync-dbus-policy-cygwin.conf b/scripts/shairport-sync-dbus-policy-cygwin.conf
+index f06d598..8f30e09 100644
+--- a/scripts/shairport-sync-dbus-policy-cygwin.conf
++++ b/scripts/shairport-sync-dbus-policy-cygwin.conf
+@@ -11,11 +11,14 @@
+ 
+   <!-- Allow anyone to invoke methods on Shairport Sync server -->
+   <!-- (An instance with a D-Bus name tag owns e.g. "org.gnome.ShairportSync.Kitchen", and one
+-       that finds its name in use adds its process ID, e.g. "org.gnome.ShairportSync.i1234";
+-       send_path lets methods reach those, too.) -->
++       that finds its name in use adds its process ID, e.g. "org.gnome.ShairportSync.i1234".
++       To let anyone invoke methods on such an instance on the system bus, add a policy file
++       with e.g. <allow send_destination="org.gnome.ShairportSync.Kitchen"/>. A send_path
++       rule without a send_destination would allow method calls to any service on the bus
++       that has an object at that path, and send_destination_prefix is not supported by
++       dbus-broker.) -->
+   <policy context="default">
+     <allow send_destination="org.gnome.ShairportSync"/>
+-    <allow send_path="/org/gnome/ShairportSync"/>
+     <allow receive_sender="org.gnome.ShairportSync"/>
+   </policy>
+ 
+diff --git a/scripts/shairport-sync-dbus-policy.conf b/scripts/shairport-sync-dbus-policy.conf
+index bcf4309..9d3968b 100644
+--- a/scripts/shairport-sync-dbus-policy.conf
++++ b/scripts/shairport-sync-dbus-policy.conf
+@@ -15,11 +15,14 @@
+ 
+   <!-- Allow anyone to invoke methods on Shairport Sync server -->
+   <!-- (An instance with a D-Bus name tag owns e.g. "org.gnome.ShairportSync.Kitchen", and one
+-       that finds its name in use adds its process ID, e.g. "org.gnome.ShairportSync.i1234";
+-       send_path lets methods reach those, too.) -->
++       that finds its name in use adds its process ID, e.g. "org.gnome.ShairportSync.i1234".
++       To let anyone invoke methods on such an instance on the system bus, add a policy file
++       with e.g. <allow send_destination="org.gnome.ShairportSync.Kitchen"/>. A send_path
++       rule without a send_destination would allow method calls to any service on the bus
++       that has an object at that path, and send_destination_prefix is not supported by
++       dbus-broker.) -->
+   <policy context="default">
+     <allow send_destination="org.gnome.ShairportSync"/>
+-    <allow send_path="/org/gnome/ShairportSync"/>
+     <allow receive_sender="org.gnome.ShairportSync"/>
+   </policy>
+ 
