@@ -13,6 +13,12 @@ endif
 %:
 	dh $@
 
+# dh_installsysusers is NOT automatically invoked by dh, so call it explicitly
+# when you ship a debian/<package>.sysusers file:
+override_dh_install:
+	dh_install
+	dh_installsysusers
+
 execute_after_dh_auto_clean:
 	rm -f man/shairport-sync.1 man/shairport-sync.html
 
@@ -49,7 +55,3 @@ override_dh_installchangelogs:
 
 override_dh_installsystemduser:
 	dh_installsystemduser --no-enable
-
-override_dh_installsysusers:
-	dh_installsysusers
-	
