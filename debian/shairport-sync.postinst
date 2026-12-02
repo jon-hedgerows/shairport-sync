@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# Create the shairport-sync system user/group from the sysusers.d fragment
+# before systemd-tmpfiles runs, so /run/shairport-sync can be chowned to it.
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ] ; then
+	if [ -x "$(command -v systemd-sysusers)" ]; then
+		systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} shairport-sync.conf || true
+	fi
+fi
