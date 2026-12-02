@@ -43,7 +43,7 @@ Depends:
  libavutil59,
  libconfig11,
  libdaemon0,
- libgcrypt1,
+ libgcrypt20,
  libglib2.0-bin,
  libmosquitto1,
  libpipewire-0.3-0t64,
