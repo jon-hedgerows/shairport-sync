@@ -1,4 +1,3 @@
 scripts/shairport-sync-dbus-policy.conf usr/share/dbus-1/system.d/
 scripts/shairport-sync-mpris-policy.conf usr/share/dbus-1/system.d/
 scripts/shairport-sync.conf etc/
-debian/shairport-sync.sysusers usr/lib/sysusers.d/shairport-sync.conf
